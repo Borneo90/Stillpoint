@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stillpoint — Custom Guided Meditation, Somatic & Lineage Audio for Android</title>
+  <meta name="description" content="Build custom timestamped guided meditations, jhāna & energy-body sits, noting, nondual inquiry, yoga, Qi Gong, and TRE — spoken 100% offline by natural neural voices. Zero subscriptions, zero streaks, zero bloat." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --surface: #efe8db;
+      --surface-alt: #e7dec9;
+      --pill-bg: #e9e1d3;
+      --primary: #b36443;
+      --primary-soft: #ecd9cd;
+      --on-primary: #faf6f0;
+      --secondary: #7b856e;
+      --text: #26221d;
+      --muted: #6f675d;
+      --border: #ddd4c5;
+      --shadow: 0 24px 60px rgba(38, 34, 29, 0.12);
+      --phone-bezel: #22201d;
+      --glow: radial-gradient(circle, rgba(179, 100, 67, 0.14) 0%, rgba(246, 241, 231, 0) 70%);
+    }
+
+    [data-theme="night"] {
+      --bg: #121615;
+      --surface: #1b211f;
+      --surface-alt: #232b28;
+      --pill-bg: #1e2523;
+      --primary: #97b5a2;
+      --primary-soft: #22332b;
+      --on-primary: #111815;
+      --secondary: #cdbea0;
+      --text: #ecefea;
+      --muted: #939f98;
+      --border: #2d3632;
+      --shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      --phone-bezel: #0a0c0b;
+      --glow: radial-gradient(circle, rgba(151, 181, 162, 0.18) 0%, rgba(18, 22, 21, 0) 70%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .theme-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 3.8rem);
+      line-height: 1.07;
+      margin-bottom: 20px;
+    }
+
+    .hero-sub {
+      font-size: 1.06rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+
+    .hero-sub strong { color: var(--text); font-weight: 500; }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: border-color 0.2s ease;
+    }
+
+    .btn-ghost:hover { border-color: var(--primary); }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .hero-meta span::before {
+      content: "· ";
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .hero-meta span:first-child::before { content: ""; }
+
+    /* Phone Mockup Frame */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      background: var(--glow);
+      pointer-events: none;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 285px;
+      border-radius: 34px;
+      padding: 9px;
+      background: var(--phone-bezel);
+      box-shadow: var(--shadow);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      cursor: zoom-in;
+      transition: transform 0.25s ease;
+    }
+
+    .phone-frame:hover { transform: translateY(-4px); }
+
+    .phone-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 26px;
+    }
+
+    .phone-frame.small { width: 235px; border-radius: 28px; padding: 7px; }
+    .phone-frame.small img { border-radius: 21px; }
+
+    /* Pillars */
+    .pillars {
+      padding: 24px 0 64px;
+    }
+
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .pillar-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 1.45rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section.block {
+      padding: 68px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* Feature Rows */
+    .feature-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .feature-row.reverse .feature-media { order: -1; }
+
+    .feature-copy h3 {
+      font-size: 1.85rem;
+      line-height: 1.18;
+      margin-bottom: 12px;
+    }
+
+    .feature-copy p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 16px;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.92rem;
+    }
+
+    .bullet-list li {
+      padding-left: 18px;
+      position: relative;
+      color: var(--text);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .feature-media {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+    }
+
+    /* Teachers Gallery Strip */
+    .lineage-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 32px;
+    }
+
+    .lineage-pill {
+      font-size: 0.83rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .lineage-pill em {
+      font-style: normal;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-left: 4px;
+    }
+
+    .gallery-scroll {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .shot-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shot-card .phone-frame { width: 100%; max-width: 240px; }
+
+    .shot-caption {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* How It Works */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .step-num {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 2rem;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    /* Day vs Night Showcase */
+    .theme-compare {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .theme-panel {
+      border-radius: 22px;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-panel.day-panel {
+      background: #f6f1e7;
+      color: #26221d;
+      border-color: #ddd4c5;
+    }
+
+    .theme-panel.night-panel {
+      background: #121615;
+      color: #ecefea;
+      border-color: #2d3632;
+    }
+
+    .theme-panel h3 { font-size: 1.5rem; }
+    .theme-panel p { font-size: 0.88rem; opacity: 0.78; text-align: center; max-width: 320px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 44px 0 56px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    footer .serif {
+      font-size: 1.5rem;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(10, 12, 11, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-height: 90vh;
+      max-width: 92vw;
+      border-radius: 24px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (max-width: 880px) {
+      .hero-grid,
+      .feature-row,
+      .theme-compare {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .feature-row.reverse .feature-media { order: 0; }
+      .pillar-grid,
+      .steps-grid { grid-template-columns: 1fr; }
+      .gallery-scroll { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .hero { padding: 40px 0 52px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <svg class="brand-mark" viewBox="0 0 108 108" fill="none" aria-hidden="true">
+          <circle cx="54" cy="54" r="36" stroke="currentColor" stroke-opacity="0.35" stroke-width="3" />
+          <circle cx="54" cy="54" r="22" stroke="var(--primary)" stroke-width="3.5" />
+          <circle cx="54" cy="54" r="7.5" fill="var(--primary)" />
+        </svg>
+        Stillpoint
+      </a>
+      <nav class="nav-links">
+        <a href="#lineages">Lineages</a>
+        <a href="#features">Features</a>
+        <a href="#themes">Day &amp; Night</a>
+        <a href="#how">How It Works</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Day and Night theme">
+        <span id="themeIcon">☀</span>
+        <span id="themeLabel">Warm Zen Paper</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Android · Offline Neural Voice · Zero Bloat</span>
+          <h1>Custom guided practice, built for actual practitioners.</h1>
+          <p class="hero-sub">
+            Skip the $70/year wellness apps full of generic 10-minute scripts and streak counters.
+            <strong>Stillpoint</strong> turns any custom meditation, jhāna/energy-body sit, noting session,
+            nondual inquiry, Satyananda yoga flow, Qi Gong sequence, or TRE routine into a calm,
+            precisely timed audio guide — spoken <strong>100% offline</strong> on your phone.
+          </p>
+          <div class="cta-row">
+            <a href="#lineages" class="btn-primary">See Lineages &amp; Screenshots ↓</a>
+            <a href="#how" class="btn-ghost">How It Works</a>
+          </div>
+          <div class="hero-meta">
+            <span>11 offline Kokoro-82M voices</span>
+            <span>No account or subscription</span>
+            <span>Screen-off &amp; Airplane Mode ready</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-glow"></div>
+          <div class="phone-frame" data-lightbox>
+            <img
+              id="heroPhoneImg"
+              src="images/06_Player_WarmZenPaper.png"
+              data-day="images/06_Player_WarmZenPaper.png"
+              data-night="images/09_Player_MidnightSage.png"
+              alt="Stillpoint guided meditation player showing The Radiant Knowing"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 CORE PILLARS -->
+    <section class="pillars">
+      <div class="container pillar-grid">
+        <div class="card">
+          <div class="pillar-label">Real Contemplative Depth</div>
+          <h3>Not another stress-relief toy</h3>
+          <p>
+            Specify exact techniques — whole-body breath energy, See/Hear/Feel noting,
+            ways of looking, effortless nondual pointers, or breath-synced yoga transitions —
+            and choose how much silence you actually want between cues.
+          </p>
+        </div>
+        <div class="card">
+          <div class="pillar-label">Free Offline Neural TTS</div>
+          <h3>Human voices, zero cloud fees</h3>
+          <p>
+            Bundles <strong>Kokoro-82M</strong> directly on-device via Sherpa-ONNX. Natural breath phrasing,
+            local audio caching, and look-ahead synthesis mean smooth, click-free audio even in
+            Airplane Mode with your screen locked.
+          </p>
+        </div>
+        <div class="card">
+          <div class="pillar-label">Zero Lock-In or Bloat</div>
+          <h3>Your AI, your library, your phone</h3>
+          <p>
+            No login walls, no tracking, no streaks, no paywalls. Generate in one tap with your own
+            Gemini key — or copy the engineered prompt into Claude, ChatGPT, or a local LLM and
+            paste the timestamped script straight back in.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LINEAGES & TEACHERS -->
+    <section id="lineages" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="pillar-label">Teachers &amp; Lineages</div>
+          <h2>Practice in the spirit of ten masters — or add anyone in history.</h2>
+          <p>
+            Tap a painted ink-wash portrait on the Home screen to open a custom session shaped by
+            that teacher's real methods, metaphors, and pacing — or add any teacher you study and
+            let Stillpoint build and save their lineage profile automatically.
+          </p>
+        </div>
+
+        <div class="lineage-pills">
+          <span class="lineage-pill">Michael Taft <em>Nondual &amp; Deconstructive</em></span>
+          <span class="lineage-pill">Shinzen Young <em>Unified Mindfulness</em></span>
+          <span class="lineage-pill">Ajahn Geoff <em>Thai Forest · Breath Energy</em></span>
+          <span class="lineage-pill">Ajahn Chah <em>Thai Forest · Letting Go</em></span>
+          <span class="lineage-pill">Rob Burbea <em>Insight &amp; Imaginal</em></span>
+          <span class="lineage-pill">Ajahn Maha Boowa <em>Thai Forest · Citta</em></span>
+          <span class="lineage-pill">Dilgo Khyentse Rinpoche <em>Vajrayāna · Dzogchen</em></span>
+          <span class="lineage-pill">Shunryu Suzuki <em>Sōtō Zen · Shikantaza</em></span>
+          <span class="lineage-pill">Laozi <em>Classical Taoism · Wu Wei</em></span>
+          <span class="lineage-pill">Ramana Maharshi <em>Advaita · Self-Inquiry</em></span>
+          <span class="lineage-pill">+ Any Custom Teacher <em>e.g. Padmasambhava, Dōgen, Culadasa</em></span>
+        </div>
+
+        <div class="gallery-scroll">
+          <div class="shot-card">
+            <div class="phone-frame small" data-lightbox>
+              <img src="images/02_Home_Teachers_Gallery.png" alt="Shinzen Young and Ajahn Geoff painted ink-wash portraits" />
+            </div>
+            <div class="shot-caption">Shinzen Young &amp; Ajahn Geoff</div>
+          </div>
+          <div class="shot-card">
+            <div class="phone-frame small" data-lightbox>
+              <img src="images/02b_Home_Historical_Masters.png" alt="Rob Burbea and Ajahn Maha Boowa painted ink-wash portraits" />
+            </div>
+            <div class="shot-caption">Rob Burbea &amp; Ajahn Maha Boowa</div>
+          </div>
+          <div class="shot-card">
+            <div class="phone-frame small" data-lightbox>
+              <img src="images/04_Create_TeacherInspired.png" alt="Create session inspired by Ajahn Chah" />
+            </div>
+            <div class="shot-caption">1-tap lineage-inspired creation</div>
+          </div>
+          <div class="shot-card">
+            <div class="phone-frame small" data-lightbox>
+              <img src="images/11_AddCustomTeacher_Dialog.png" alt="Add any custom teacher with AI" />
+            </div>
+            <div class="shot-caption">Add any teacher in seconds</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE FEATURES -->
+    <section id="features" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="pillar-label">Built For Real Sits &amp; Movement</div>
+          <h2>Everything a serious practice needs. Nothing it doesn't.</h2>
+        </div>
+
+        <div class="feature-stack">
+          <!-- Feature 1 -->
+          <div class="feature-row">
+            <div class="feature-copy">
+              <h3>Free-form custom prompts with collapsible fine-tuning</h3>
+              <p>
+                Write exactly what your body or mind needs today in one clean box, or expand
+                <strong>Fine-Tune Options</strong> to dial in practice type, guidance density, tone,
+                detail level, body position, and closing style (including fade-to-sleep endings with no wake-up cue).
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Movement-aware timing:</strong> automatically clusters Yoga, Qi Gong, and stretching cues tightly (4–9s) for smooth pose flow, reserving longer silence for holds.</li>
+                <li><strong>Spacious sits:</strong> choose <em>Minimal (Long Silences)</em> when you just want occasional gentle pointers across a 30–45 minute sit.</li>
+                <li><strong>Never-overlap engine:</strong> if a cue runs slightly long, Stillpoint finishes it calmly before starting the next line — never cutting off mid-sentence.</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <div class="phone-frame small" data-lightbox>
+                <img src="images/05_Create_FineTuneOptions.png" alt="Expandable Fine-Tune Options for Meditation, Yoga Flow, Qi Gong, TRE, Breathwork" />
+              </div>
+              <div class="phone-frame small" data-lightbox>
+                <img src="images/05b_Create_MidnightSage_Teacher.png" alt="Midnight Sage create session inspired by Michael Taft" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="feature-row reverse">
+            <div class="feature-copy">
+              <h3>11 calm offline neural voices — tuned for real breathing</h3>
+              <p>
+                Instead of robotic system TTS or paid cloud voice subscriptions, Stillpoint bundles
+                <strong>Kokoro-82M</strong> right inside the app. Pick from 11 distinct American and British
+                voices (like warm <em>Bella</em>, airy <em>Sky</em>, whisper-soft <em>Nicole</em>, or grounded <em>Michael</em>).
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Natural cadence around commas:</strong> slows overall pace by lengthening quiet breath pauses between phrases rather than distorting syllables.</li>
+                <li><strong>Zero-stutter playback:</strong> look-ahead pre-warming and disk caching keep every cue landing on its exact timestamp — even offline with the screen off.</li>
+                <li><strong>Eyes-closed mode:</strong> hide live transcript text in one tap, with lock-screen &amp; Bluetooth play/pause controls.</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <div class="phone-frame" data-lightbox>
+                <img src="images/07_Player_KokoroVoices_Pace.png" alt="11 offline Kokoro neural voices and pace slider inside Stillpoint player" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="feature-row">
+            <div class="feature-copy">
+              <h3>Seamless soundscapes, resonant singing bowl &amp; Spotify mix</h3>
+              <p>
+                Practice in pure silence, layer one of <strong>6 offline soundscapes</strong>
+                (Rain, Ocean Waves, Forest Creek, Wind in Trees, Warm Hearth, Brown Noise), or keep your own
+                <strong>Spotify / external music</strong> playing underneath.
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Invisible looping:</strong> dual staggered audio players with a 3.8-second equal-power cosine/sine crossfade eliminate every loop click and loudness dip.</li>
+                <li><strong>Synthesized singing bowl:</strong> gentle bronze bowl start/end bell plus inline <code>[CHIME]</code> transition cues.</li>
+                <li><strong>Auto-softening &amp; balance:</strong> independent Sound &amp; Voice volume sliders with optional soft ducking while the guide speaks.</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <div class="phone-frame" data-lightbox>
+                <img src="images/08_Player_Soundscapes_Volume.png" alt="Seamless soundscapes, Sound Volume, Voice Volume, and Spotify mix controls" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAY & NIGHT THEMES -->
+    <section id="themes" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="pillar-label">Designed For Stillness</div>
+          <h2>Warm Zen Paper by day. Midnight Sage at night.</h2>
+          <p>
+            A single Day/Night pill right on the Home screen flips the entire app between tactile
+            morning linen and a dim, obsidian-sage palette gentle on the eyes for evening sits and sleep.
+          </p>
+        </div>
+
+        <div class="theme-compare">
+          <div class="theme-panel day-panel">
+            <h3>Warm Zen Paper</h3>
+            <p>Soft parchment tones, editorial serif titles, and gently pulsing terracotta ripple rings.</p>
+            <div class="phone-frame small" data-lightbox>
+              <img src="images/01_Home_WarmZenPaper.png" alt="Warm Zen Paper daytime Home screen" />
+            </div>
+          </div>
+          <div class="theme-panel night-panel">
+            <h3>Midnight Sage</h3>
+            <p>Matte obsidian-slate with a softly breathing sage halo and frosted dark cue card.</p>
+            <div class="phone-frame small" data-lightbox>
+              <img src="images/03_Home_MidnightSage.png" alt="Midnight Sage night mode Home screen" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="pillar-label">Simple Workflow</div>
+          <h2>From idea to offline guided audio in 15 seconds.</h2>
+        </div>
+
+        <div class="steps-grid">
+          <div class="card">
+            <div class="step-num">01</div>
+            <h3>Describe or pick a lineage</h3>
+            <p>
+              Tap a teacher like Ajahn Chah, Rob Burbea, or Michael Taft — or write any custom
+              request (e.g., <em>"25-min whole-body breath energy sit, minimal cues"</em> or
+              <em>"15-min morning Qi Gong flow"</em>).
+            </p>
+          </div>
+          <div class="card">
+            <div class="step-num">02</div>
+            <h3>Generate or paste from any AI</h3>
+            <p>
+              Tap <strong>Generate</strong> directly using your own free Gemini key, or tap
+              <strong>Copy Prompt</strong> to use Claude, ChatGPT, or a local LLM and paste the
+              <code>[MM:SS]</code> script straight back into Stillpoint.
+            </p>
+          </div>
+          <div class="card">
+            <div class="step-num">03</div>
+            <h3>Lock your phone and practice</h3>
+            <p>
+              Stillpoint parses every timestamp and <code>[CHIME]</code>, renders calm offline speech
+              on-device, saves the session locally for instant replay, and runs reliably with your
+              screen completely off.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span class="serif">Stillpoint</span>
+      <p>
+        Built for serious practice · Offline-first Android · No accounts, no streaks, no subscriptions.
+      </p>
+      <p style="margin-top: 8px; font-size: 0.8rem; opacity: 0.75;">
+        Tip: Click any phone screenshot above to inspect it full-size, or toggle Day/Night in the top bar.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Click-to-zoom lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size screenshot preview">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const heroImg = document.getElementById("heroPhoneImg");
+
+    function applyTheme(mode) {
+      root.setAttribute("data-theme", mode);
+      const isNight = mode === "night";
+      themeIcon.textContent = isNight ? "☾" : "☀";
+      themeLabel.textContent = isNight ? "Midnight Sage" : "Warm Zen Paper";
+      heroImg.src = isNight ? heroImg.dataset.night : heroImg.dataset.day;
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "night" ? "day" : "night";
+      applyTheme(next);
+    });
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    document.querySelectorAll("[data-lightbox]").forEach((frame) => {
+      frame.addEventListener("click", () => {
+        const img = frame.querySelector("img");
+        if (!img) return;
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add("open");
+      });
+    });
+    lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") lightbox.classList.remove("open");
+    });
+  </script>
+</body>
+</html>
